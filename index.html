@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日语助词（を・に・で・が）专项强化练习</title>
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --success-color: #2ec4b6;
+            --error-color: #e71d36;
+            --background-color: #f7f9fc;
+            --card-color: #ffffff;
+            --text-color: #2b2d42;
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .quiz-container {
+            background-color: var(--card-color);
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.05);
+            padding: 30px;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #edf2f7;
+            padding-bottom: 15px;
+        }
+
+        .title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .progress {
+            font-size: 0.9rem;
+            color: #718096;
+        }
+
+        .question-box {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            line-height: 1.6;
+            font-weight: 500;
+        }
+
+        .hint-box {
+            font-size: 0.9rem;
+            color: #4a5568;
+            background-color: #ebf8ff;
+            border-left: 4px solid var(--primary-color);
+            padding: 10px 15px;
+            border-radius: 4px;
+            margin-bottom: 25px;
+        }
+
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .option-btn {
+            background-color: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary-color);
+            background-color: #f0f7ff;
+        }
+
+        .option-btn.correct {
+            background-color: #e6fffa;
+            border-color: var(--success-color);
+            color: #0d9488;
+        }
+
+        .option-btn.wrong {
+            background-color: #fff5f5;
+            border-color: var(--error-color);
+            color: #e53e3e;
+        }
+
+        .explanation-box {
+            background-color: #f7fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: none;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .next-btn {
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            display: none;
+            font-weight: bold;
+        }
+
+        .next-btn:hover {
+            background-color: #357abd;
+        }
+
+        .result-screen {
+            text-align: center;
+            display: none;
+        }
+
+        .result-score {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <!-- 答题主界面 -->
+    <div id="quiz-screen">
+        <div class="header">
+            <div class="title">助词强化练习</div>
+            <div class="progress" id="progress-text">第 1 / 10 题</div>
+        </div>
+        <div class="question-box" id="question-text">Loading...</div>
+        <div class="hint-box" id="hint-text">Loading...</div>
+        <div class="options-container" id="options-grid"></div>
+        <div class="explanation-box" id="explanation-text"></div>
+        <button class="next-btn" id="next-button" onclick="nextQuestion()">下一题</button>
+    </div>
+
+    <!-- 结算界面 -->
+    <div id="result-screen" class="result-screen">
+        <h2>测试完成！</h2>
+        <div class="result-score" id="final-score">0 / 0</div>
+        <p id="result-comment"></p>
+        <button class="next-btn" style="display:block; margin-top:20px;" onclick="restartQuiz()">重新挑战</button>
+    </div>
+</div>
+
+<script>
+    // 这里放入我们之前生成的测验数据（抽取了部分经典题目作为示例）
+    const quizData = [
+        {
+            "question": "私は毎日、近くの公園（　）散歩します。",
+            "hint": "当动作涉及“通过”或“经由”某个空间时，应该用哪个助词？",
+            "options": ["を", "に", "で", "が"],
+            "correct": 0,
+            "rationale": "【を】“散歩する”、“歩く”、“渡る”等移动动词，在表示动作经过、通过的场所时，固定搭配使用「を」。"
+        },
+        {
+            "question": "机の上に本（　）あります。",
+            "hint": "引出静止存在的事物（主语）时，通常用哪个助词？",
+            "options": ["を", "に", "で", "が"],
+            "correct": 3,
+            "rationale": "【が】在「～に～がある / いる」句型中，存在的物或人是句子的主语，用「が」引出。"
+        },
+        {
+            "question": "レストラン（　）友達と晩ご飯を食べました。",
+            "hint": "这个句子强调的是在某个地点进行了具体的“吃饭”活动。",
+            "options": ["を", "に", "で", "が"],
+            "correct": 2,
+            "rationale": "【で】表示具体动作或行为发生的场所时，使用助词「で」。"
+        },
+        {
+            "question": "お腹（　）空きましたね。",
+            "hint": "描述自然发生的生理现象或身体状态时，主语后面接什么？",
+            "options": ["を", "に", "で", "が"],
+            "correct": 3,
+            "rationale": "【が】「お腹が空く（肚子饿）」、「喉が渇く（口渴）」是固定搭配，表示身体客观状态的主语用「が」。"
+        },
+        {
+            "question": "タクシー（　）駅まで行きます。",
+            "hint": "去车站所使用的“交通工具/手段”是什么？",
+            "options": ["を", "に", "で", "が"],
+            "correct": 2,
+            "rationale": "【で】表示完成动作所使用的工具、交通手段或材料时，使用助词「で」。"
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let hasAnswered = false;
+
+    function loadQuestion() {
+        hasAnswered = false;
+        const currentData = quizData[currentQuestionIndex];
+        
+        document.getElementById("progress-text").innerText = `第 ${currentQuestionIndex + 1} / ${quizData.length} 题`;
+        document.getElementById("question-text").innerText = currentData.question;
+        document.getElementById("hint-text").innerText = `提示：${currentData.hint}`;
+        
+        const optionsGrid = document.getElementById("options-grid");
+        optionsGrid.innerHTML = "";
+        
+        currentData.options.forEach((option, index) => {
+            const button = document.createElement("button");
+            button.className = "option-btn";
+            button.innerText = option;
+            button.onclick = () => selectOption(index, button);
+            optionsGrid.appendChild(button);
+        });
+
+        document.getElementById("explanation-text").style.display = "none";
+        document.getElementById("next-button").style.display = "none";
+    }
+
+    function selectOption(selectedIndex, selectedButton) {
+        if (hasAnswered) return;
+        hasAnswered = true;
+
+        const currentData = quizData[currentQuestionIndex];
+        const buttons = document.querySelectorAll(".option-btn");
+
+        buttons.forEach((btn, idx) => {
+            btn.disabled = true;
+            if (idx === currentData.correct) {
+                btn.classList.add("correct"); // 标绿正确答案
+            }
+        });
+
+        if (selectedIndex === currentData.correct) {
+            score++;
+        } else {
+            selectedButton.classList.add("wrong"); // 错的标红
+        }
+
+        // 显示解析
+        const expBox = document.getElementById("explanation-text");
+        expBox.innerText = currentData.rationale;
+        expBox.style.display = "block";
+
+        // 显示下一步按钮
+        const nextBtn = document.getElementById("next-button");
+        if (currentQuestionIndex === quizData.length - 1) {
+            nextBtn.innerText = "查看结果";
+        } else {
+            nextBtn.innerText = "下一题";
+        }
+        nextBtn.style.display = "block";
+    }
+
+    function nextQuestion() {
+        if (currentQuestionIndex < quizData.length - 1) {
+            currentQuestionIndex++;
+            loadQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        document.getElementById("quiz-screen").style.display = "none";
+        document.getElementById("result-screen").style.display = "block";
+        document.getElementById("final-score").innerText = `${score} / ${quizData.length}`;
+        
+        let comment = "";
+        const rate = score / quizData.length;
+        if (rate === 1) comment = "素晴らしい！全对！你已经完全掌握这些助词了！";
+        else if (rate >= 0.6) comment = "做得不错！错题是很好的积累，继续加油！";
+        else comment = "别灰心！助词需要反复磨炼，多看卡片建立语感吧！";
+        
+        document.getElementById("result-comment").innerText = comment;
+    }
+
+    function restartQuiz() {
+        currentQuestionIndex = 0;
+        score = 0;
+        document.getElementById("quiz-screen").style.display = "block";
+        document.getElementById("result-screen").style.display = "none";
+        loadQuestion();
+    }
+
+    // 初始化加载第一题
+    window.onload = loadQuestion;
+</script>
+
+</body>
+</html>
